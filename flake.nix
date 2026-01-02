@@ -19,6 +19,11 @@
 
         # Frontend
         bun
+        vtsls
+        vue-language-server
+        vscode-json-languageserver
+        vscode-langservers-extracted
+        tailwindcss-language-server
       ];
     };
   };
