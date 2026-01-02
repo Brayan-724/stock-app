@@ -3,9 +3,11 @@ package backend
 import (
 	"context"
 	"fmt"
+	"log"
 
-	"github.com/jackc/pgconn"
-	"github.com/jackc/pgx/v4"
+	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
+	"github.com/jackc/pgx/v5/pgxpool"
 )
 
 type Conn interface {
@@ -15,13 +17,13 @@ type Conn interface {
 }
 
 type DB struct {
-	Conn *pgx.Conn
+	Conn *pgxpool.Pool
 	Ctx  context.Context
 }
 
 func ConnectDb(config *Config) (*DB, error) {
 	ctx := context.Background()
-	conn, err := pgx.Connect(ctx, config.dbConn)
+	conn, err := pgxpool.New(ctx, config.dbConn)
 	if err != nil {
 		return nil, fmt.Errorf("failed to connect database %s", err)
 	}
@@ -47,7 +49,7 @@ func (db *DB) Begin() (Tx, error) {
 }
 
 func (db *DB) Close() {
-	db.Conn.Close(context.Background())
+	db.Conn.Close()
 }
 
 func (db *DB) Query(sql string, args ...any) (pgx.Rows, error) {
@@ -81,4 +83,32 @@ func (tx *Tx) QueryRow(sql string, args ...any) pgx.Row {
 
 func (tx *Tx) Rollback() error {
 	return tx.Conn.Rollback(tx.Ctx)
+}
+
+// Very simple query builder, just for dinamic filtering
+type QueryBuilder struct {
+	Sql  string
+	Args []any
+}
+
+func (builder *QueryBuilder) Var(v any) string {
+	builder.Args = append(builder.Args, v)
+	return fmt.Sprintf("$%d", len(builder.Args))
+}
+
+// first argument is always sql, then the even arguments are variables and
+// the odd ones are sql
+func (builder *QueryBuilder) Append(extra ...any) {
+	for i, arg := range extra {
+		if i%2 == 0 {
+			switch arg := arg.(type) {
+			case string:
+				builder.Sql = builder.Sql + arg
+			default:
+				log.Println("Expected sql/string argument")
+			}
+		} else {
+			builder.Sql = builder.Sql + builder.Var(arg)
+		}
+	}
 }
