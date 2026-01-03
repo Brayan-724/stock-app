@@ -11,6 +11,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"github.com/gin-gonic/gin/render"
+  "github.com/gin-contrib/cors"
 	_ "github.com/joho/godotenv/autoload"
 )
 
@@ -30,6 +31,7 @@ func main() {
 	defer db.Close()
 
 	router := gin.Default()
+	router.Use(cors.Default())
 	router.POST("/refresh-data", refreshData)
 	router.GET("/list", listData)
 
