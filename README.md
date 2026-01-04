@@ -19,6 +19,12 @@ cockroach start-single-node --certs-dir=certs --listen-addr=localhost:26257 --ht
 
 ### Design
 
+Icons: https://lucide.dev
+Font: https://fonts.google.com/specimen/Rubik
+
+- https://developer.apple.com/documentation/technologyoverviews/adopting-liquid-glass
+- https://developer.apple.com/videos/play/wwdc2025/356/
+
 <details>
     <summary>IOS Stock app</summary>
 
@@ -27,3 +33,14 @@ cockroach start-single-node --certs-dir=certs --listen-addr=localhost:26257 --ht
     Source: https://support.apple.com/guide/iphone/check-stocks-iph1ac0b1bc/ios
 
 </details>
+
+<details>
+    <summary>IOS Map filters</summary>
+
+    ![](https://images.macrumors.com/article-new/2021/07/ios-maps-search-filters.jpg)
+
+    Source: https://www.macrumors.com/how-to/filter-search-results-ios-maps/
+
+</details>
+
+

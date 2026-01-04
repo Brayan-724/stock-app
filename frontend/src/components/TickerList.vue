@@ -2,6 +2,7 @@
 import { onBeforeMount, ref } from 'vue';
 import type { StockTicker } from '../ticker';
 import Ticker from './Ticker.vue';
+import { useFiltersStore } from '../filters';
 
 const props = defineProps<{ offset: number, lastItem: number }>()
 const emit = defineEmits<{
@@ -13,7 +14,10 @@ const market = ref<StockTicker[]>([])
 const loading = ref<boolean>(true)
 
 onBeforeMount(() => {
-  fetch(import.meta.env.VITE_API_HOST + "/list?limit=50&offset=" + props.offset)
+  const url = useFiltersStore().listURL;
+  url.searchParams.set("offset", (props.offset | 0).toString())
+
+  fetch(url)
     .then(res => res.ok ? res.json() : Promise.reject(res))
     .then(res => {
       if (res.length != 0) {
@@ -48,7 +52,7 @@ onBeforeMount(() => {
   <template v-for="(ticker, index) in market" :key="ticker.ticker">
     <Ticker v-bind="ticker" />
 
-    <div v-if="index + offset != lastItem - 1" class="h-px bg-stone-700 w-full my-3 rounded-full" />
+    <div v-if="index + offset != lastItem - 1" role="separator" class="h-px bg-stone-700 w-full my-3 rounded-full" />
   </template>
 </template>
 
