@@ -1,6 +1,12 @@
 import { defineStore } from "pinia";
 
 export interface Filters {
+  /**
+   * unique id for pagination key.
+   * Ensures the view is always updated
+   */
+  version: number;
+
   search?: string;
   targetMin?: number;
   targetMax?: number;
@@ -12,7 +18,9 @@ export interface Filters {
   order: boolean;
 }
 
-export const defaultFilters = () => ({
+const defaultFilters = () => ({
+  version: 0,
+
   sort: "ticker",
   limit: 25,
   order: false,
@@ -21,7 +29,7 @@ export const defaultFilters = () => ({
 export const useFiltersStore = defineStore("filters", {
   state: defaultFilters,
   getters: {
-    listURL: (state) => {
+    listURL(state) {
       const url = new URL(import.meta.env.VITE_API_HOST + "/list");
 
       state.search && url.searchParams.set("search", state.search);
@@ -47,6 +55,15 @@ export const useFiltersStore = defineStore("filters", {
         url.searchParams.set("change_max", state.changeMax.toPrecision(3));
 
       return url;
+    },
+  },
+
+  actions: {
+    nextVersion() {
+      this.version++;
+    },
+    key(k: any) {
+      return `${this.version}-${k}`;
     },
   },
 });

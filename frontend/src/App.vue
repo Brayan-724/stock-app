@@ -1,32 +1,22 @@
 <script setup lang="ts">
 import { vElementBounding } from '@vueuse/components'
 import { useWindowScroll, useWindowSize } from '@vueuse/core'
-import { computed, ref, type Ref } from 'vue';
+import { type Ref } from 'vue';
 import TickerList from './components/TickerList.vue';
 import Toolbar from './components/Toolbar.vue';
 import { useFiltersStore } from './filters';
+import { usePagination } from './pagination';
 
 const filters = useFiltersStore()
 
 const { height: winHeight } = useWindowSize()
 const { y: yScroll } = useWindowScroll()
 
-const pages = ref<number[]>([0])
-const lastPageSize = ref<number>(0)
-const lastItem = computed(() => (pages.value[pages.value.length - 1] ?? 0) + lastPageSize.value)
-const readyToLoad = ref<boolean>(false)
+const pagination = usePagination()
 
-function nextPage() {
-  if (readyToLoad.value) {
-    pages.value.push(lastItem.value)
-    readyToLoad.value = false
-  }
-}
 
 filters.$subscribe(() => {
-  pages.value = [0]
-  lastPageSize.value = 0
-  readyToLoad.value = true
+  pagination.$reset()
   yScroll.value = 0
 })
 </script>
@@ -35,11 +25,11 @@ filters.$subscribe(() => {
   <Toolbar />
 
   <ul aria-label="List of tickers" class="p-4" v-element-bounding="({ y, height }: { y: Ref<number>, height: Ref<number> }) => {
-    y.value + height.value < winHeight + 200 ? nextPage() : null
+    y.value + height.value < winHeight + 200 ? pagination.nextPage() : null
   }">
 
-    <TickerList v-for="pageOffset in pages" :key="pageOffset" :offset="pageOffset" :lastItem
-      @loaded="(pageSize: number) => { lastPageSize = pageSize; readyToLoad = true }" @reachedEnd="() => pages.pop()" />
+    <TickerList v-for="pageOffset in pagination.pages" :key="filters.key(pageOffset)" :offset="pageOffset"
+      @loaded="pagination.loaded" @reachedEnd="pagination.reachedEnd" />
 
   </ul>
 </template>

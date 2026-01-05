@@ -3,18 +3,23 @@ import { onBeforeMount, ref } from 'vue';
 import type { StockTicker } from '../ticker';
 import Ticker from './Ticker.vue';
 import { useFiltersStore } from '../filters';
+import { usePagination } from '../pagination';
 
-const props = defineProps<{ offset: number, lastItem: number }>()
+const props = defineProps<{ offset: number }>()
 const emit = defineEmits<{
   loaded: [size: number],
   reachedEnd: [],
 }>()
 
+const filters = useFiltersStore();
+const pagination = usePagination();
+
 const market = ref<StockTicker[]>([])
 const loading = ref<boolean>(true)
+const failed = ref<string | null>(null)
 
 onBeforeMount(() => {
-  const url = useFiltersStore().listURL;
+  const url = filters.listURL
   url.searchParams.set("offset", (props.offset | 0).toString())
 
   fetch(url)
@@ -28,13 +33,14 @@ onBeforeMount(() => {
       }
     })
     .catch(async err => {
-
       if (err instanceof Response) {
         let body = await err.json()
 
         console.error(body.message)
+        failed.value = body.message
       } else {
         console.error(err)
+        failed.value = "Cannot fetch data"
       }
     })
     .finally(() => {
@@ -49,10 +55,17 @@ onBeforeMount(() => {
     <span class="loader"></span>
   </div>
 
-  <template v-for="(ticker, index) in market" :key="ticker.ticker">
-    <Ticker v-bind="ticker" />
+  <div v-if="failed != null" class="flex w-full justify-center">
+    {{ failed }}
+  </div>
 
-    <div v-if="index + offset != lastItem - 1" role="separator" class="h-px bg-stone-700 w-full my-3 rounded-full" />
+  <template v-for="(ticker, index) in market" :key="ticker.ticker">
+    <Ticker v-bind="ticker" :class="{ [`animate-fade-in animate-delay-10 opacity-0`]: offset == 0 }"
+      :style="{ '--tw-delay-index': index }" />
+
+    <div v-if="index + offset != pagination.lastItem - 1" role="separator"
+      class="h-px bg-stone-700 w-full my-3 rounded-full"
+      :class="{ [`animate-fade-in animate-delay-10 opacity-0`]: offset == 0 }" :style="{ '--tw-delay-index': index }" />
   </template>
 </template>
 

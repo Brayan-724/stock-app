@@ -2,17 +2,17 @@
 import { computed, effect, ref } from 'vue';
 import { vOnClickOutside } from "@vueuse/components"
 
+import { useFiltersStore } from '../filters';
 import TabButton from './TabButton.vue';
 import FiltersIcon from '../icons/FiltersIcon.vue';
 import SearchIcon from '../icons/SearchIcon.vue';
 import UserIcon from '../icons/UserIcon.vue';
 import SortIcon from '../icons/SortIcon.vue';
-import { useFiltersStore } from '../filters';
 
-const filters = useFiltersStore()
+const filters = useFiltersStore();
 
 const isSearchOpened = ref(false)
-const isFiltersOpened = ref(true)
+const isFiltersOpened = ref(false)
 
 const isDefaultView = computed(() => !isSearchOpened.value && !isFiltersOpened.value)
 
@@ -27,7 +27,7 @@ effect(() => {
 </script>
 
 <template>
-  <div role="toolbar" class="fixed bottom-0 inset-x-0 px-7 py-7 bg-[linear-gradient(0deg,black_10%,transparent)]">
+  <div role="toolbar" class="fixed bottom-0 inset-x-0 px-7 py-7 bg-[linear-gradient(0deg,black_10%,transparent)] z-40">
     <!-- <div role="tabpanel" id="tab-filters" aria-labelledby="tab-filters-btn" hidden> TAB B </div> -->
     <!-- <div role="tabpanel" id="tab-profile" aria-labelledby="tab-profile-btn" hidden> TAB C </div> -->
     <nav role="tablist" class="grid h-18 transition-all duration-600 ease-out-back"
@@ -52,6 +52,7 @@ effect(() => {
         <div role="tabpanel" id="tab-search" aria-labelledby="tab-search-btn" :aria-expanded="isSearchOpened"
           class="flex w-full h-full pl-2 transition-all" :class="{ 'opacity-0 w-0': !isSearchOpened }">
           <input :tabindex="isSearchOpened ? 0 : -1" name="search-ticker" type="search" placeholder="Search ticker"
+            @input="(ev: globalThis.KeyboardEvent) => {filters.search = ev.currentTarget.value; filters.nextVersion();} "
             class="w-full pr-4 text-white text-3xl focus:outline-none" :aria-hidden="!isSearchOpened" />
         </div>
       </div>
@@ -75,10 +76,10 @@ effect(() => {
   </div>
 
   <Teleport to="body">
-    <div class="fixed inset-0 bg-stone-900/30 backdrop-blur-[2px] transition-all duration-400"
+    <div class="fixed inset-0 bg-stone-900/30 backdrop-blur-[2px] transition-all duration-400 z-50"
       :class="{ 'opacity-0 pointer-events-none': !isFiltersOpened }" aria-hidden="true" />
 
-    <div class="glass-bar fixed transition-all ease-out-back duration-400 w-[65vw] right-15 p-4"
+    <div class="glass-bar fixed transition-all ease-out-back duration-400 w-[65vw] right-15 p-4 z-50"
       :class="{ 'bottom-15 scale-y-90 pointer-events-none opacity-0': !isFiltersOpened, 'bottom-20': isFiltersOpened }"
       v-on-click-outside="() => isFiltersOpened = false">
 
