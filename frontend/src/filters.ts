@@ -59,6 +59,9 @@ export const useFiltersStore = defineStore("filters", {
   },
 
   actions: {
+    clearSearch() {
+      this.search = "";
+    },
     nextVersion() {
       this.version++;
     },

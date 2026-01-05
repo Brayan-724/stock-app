@@ -1,13 +1,12 @@
 <script setup lang="ts">
 import { computed, effect, ref } from 'vue';
-import { vOnClickOutside } from "@vueuse/components"
 
 import { useFiltersStore } from '../filters';
+import Filters from './Filters.vue';
 import TabButton from './TabButton.vue';
 import FiltersIcon from '../icons/FiltersIcon.vue';
 import SearchIcon from '../icons/SearchIcon.vue';
 import UserIcon from '../icons/UserIcon.vue';
-import SortIcon from '../icons/SortIcon.vue';
 
 const filters = useFiltersStore();
 
@@ -52,7 +51,7 @@ effect(() => {
         <div role="tabpanel" id="tab-search" aria-labelledby="tab-search-btn" :aria-expanded="isSearchOpened"
           class="flex w-full h-full pl-2 transition-all" :class="{ 'opacity-0 w-0': !isSearchOpened }">
           <input :tabindex="isSearchOpened ? 0 : -1" name="search-ticker" type="search" placeholder="Search ticker"
-            @input="(ev: globalThis.KeyboardEvent) => {filters.search = ev.currentTarget.value; filters.nextVersion();} "
+            @input="(ev: globalThis.KeyboardEvent) => { filters.search = ev.currentTarget.value; filters.nextVersion(); }"
             class="w-full pr-4 text-white text-3xl focus:outline-none" :aria-hidden="!isSearchOpened" />
         </div>
       </div>
@@ -79,24 +78,8 @@ effect(() => {
     <div class="fixed inset-0 bg-stone-900/30 backdrop-blur-[2px] transition-all duration-400 z-50"
       :class="{ 'opacity-0 pointer-events-none': !isFiltersOpened }" aria-hidden="true" />
 
-    <div class="glass-bar fixed transition-all ease-out-back duration-400 w-[65vw] right-15 p-4 z-50"
-      :class="{ 'bottom-15 scale-y-90 pointer-events-none opacity-0': !isFiltersOpened, 'bottom-20': isFiltersOpened }"
-      v-on-click-outside="() => isFiltersOpened = false">
 
-      <div role="select" class="px-4 py-2 flex items-center gap-2 h-7">
-        <span class="mr-auto">Sort by</span>
-        <span class="bg-stone-200/45 px-2 py-1 text-sm font-bold rounded-full">Ticker</span>
-        <button class="
-            w-7 h-7 flex justify-center items-center
-            bg-blue-400/40 text-center text-sm font-bold rounded-full cursor-pointer border border-transparent
-            hover:bg-blue-400/60
-            focus:outline-none focus-visible:scale-105 focus-visible:border-stone-50/45
-          " @click="filters.order = !filters.order">
-          <SortIcon size="18" class="text-blue-200" :disable-down="filters.order" :disable-up="!filters.order"
-            disable-color="var(--color-stone-300)" />
-        </button>
-      </div>
+    <Filters :is-opened="isFiltersOpened" @close="() => isFiltersOpened = false" />
 
-    </div>
   </Teleport>
 </template>

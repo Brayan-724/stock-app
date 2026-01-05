@@ -24,7 +24,7 @@ filters.$subscribe(() => {
 <template>
   <Toolbar />
 
-  <ul aria-label="List of tickers" class="p-4" v-element-bounding="({ y, height }: { y: Ref<number>, height: Ref<number> }) => {
+  <ul role="feed" aria-label="List of tickers" class="p-4" v-element-bounding="({ y, height }: { y: Ref<number>, height: Ref<number> }) => {
     y.value + height.value < winHeight + 200 ? pagination.nextPage() : null
   }">
 

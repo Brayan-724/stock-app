@@ -17,7 +17,7 @@ const risingColor = computed(() => ({
 </script>
 
 <template>
-  <li :aria-label="props.company" class="flex justify-between h-16" tabindex="0">
+  <article :aria-label="props.company" class="flex justify-between h-16" tabindex="0">
     <div class="flex flex-col justify-between">
       <span aria-label="Ticker symbol" class="text-3xl font-bold">
         {{ props.ticker }}
@@ -35,5 +35,5 @@ const risingColor = computed(() => ({
         {{ target_diff == 0 ? "" : target_diff > 0 ? "+" : "-" }}{{ Math.abs(target_diff).toFixed(2) }}%
       </span>
     </div>
-  </li>
+  </article>
 </template>
