@@ -8,6 +8,7 @@
       config = {
         allowUnfree = true;
       };
+      overlays = [(final: prev: {cockroachdb = prev.callPackage ./cockroachdb.nix {};})];
     };
   in {
     devShells.${system}.default = pkgs.mkShell {
