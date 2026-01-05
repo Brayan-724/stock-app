@@ -9,9 +9,9 @@ import (
 
 	"stock-app-backend/backend"
 
+	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
 	"github.com/gin-gonic/gin/render"
-  "github.com/gin-contrib/cors"
 	_ "github.com/joho/godotenv/autoload"
 )
 
@@ -99,8 +99,7 @@ func refreshData(c *gin.Context) {
 }
 
 type Filters struct {
-	Ticker    *string
-	Company   *string
+	Search    *string
 	Rating    *string
 	TargetMin *float32
 	TargetMax *float32
@@ -157,8 +156,7 @@ func getQueryUint(c *gin.Context, name string) *uint32 {
 
 func listData(c *gin.Context) {
 	filters := Filters{
-		Ticker:    getQueryString(c, "ticker"),
-		Company:   getQueryString(c, "company"),
+		Search:    getQueryString(c, "search"),
 		Rating:    getQueryString(c, "rating"),
 		TargetMin: getQueryFloat(c, "target_min"),
 		TargetMax: getQueryFloat(c, "target_max"),
@@ -190,7 +188,20 @@ func listData(c *gin.Context) {
 			company,
 			rating_from,
 			rating_to,
-			time
+			time,
+		`)
+
+	// Use levenshtein function for fuzzy finding instead of strict matching
+	// levenshtein(source: string, target: string, ins_cost: int, del_cost: int, sub_cost: int) → int
+	// select the minimum value of two distances: ticker and company
+	if filters.Search != nil {
+		builder.Append("(fuzzy_find_stock(", strings.ToLower(*filters.Search), ", ticker, company)) AS search_cost")
+	} else {
+		builder.Append(` 1 AS search_cost `)
+
+	}
+
+	builder.Append(`
 		FROM
 			stock_market
 		`)
@@ -199,8 +210,19 @@ func listData(c *gin.Context) {
 	// So, add a dummy check
 	builder.Append(" WHERE 1=1 ")
 
-	if filters.Ticker != nil {
-		builder.Append(" AND ticker LIKE ", *filters.Ticker+"%")
+	if filters.Rating != nil {
+		builder.Append(" AND rating_to LIKE ", *filters.Rating+"%")
+	}
+
+	// TODO:
+	// TargetMin *float32
+	// TargetMax *float32
+	// ChangeMin *float32
+	// ChangeMax *float32
+
+	// Sort by search cost if is searching
+	if filters.Search != nil {
+		builder.Append(" ORDER BY search_cost ASC")
 	}
 
 	if filters.Sort != nil {
@@ -214,23 +236,25 @@ func listData(c *gin.Context) {
 
 		switch *filters.Sort {
 		case "ticker":
-			builder.Append(" ORDER BY ticker " + order)
 		case "target_from":
-			builder.Append(" ORDER BY target_from " + order)
 		case "target_to":
-			builder.Append(" ORDER BY target_to " + order)
 		case "company":
-			builder.Append(" ORDER BY company " + order)
 		case "rating_from":
-			builder.Append(" ORDER BY rating_from " + order)
 		case "rating_to":
-			builder.Append(" ORDER BY rating_to " + order)
 		case "time":
-			builder.Append(" ORDER BY time " + order)
+			// pass
+
+		case "change":
+			*filters.Sort = "((target_to / target_from - 1) * 100)"
+
 		default:
 			log.Println("[ERROR] Unexpected sort param:", *filters.Sort)
 			c.JSON(http.StatusBadRequest, gin.H{"message": "Invalid sort field"})
 			return
+		}
+
+		if filters.Search == nil {
+			builder.Append(" ORDER BY " + *filters.Sort + " " + order)
 		}
 	}
 
@@ -238,7 +262,7 @@ func listData(c *gin.Context) {
 	builder.Append(" OFFSET ", offset)
 
 	log.Println(builder.Sql)
-	log.Println(builder.Args...)
+	log.Println(builder.Args)
 
 	rows, err := db.Query(builder.Sql, builder.Args...)
 
@@ -253,6 +277,8 @@ func listData(c *gin.Context) {
 	for rows.Next() {
 		ticker := backend.StockTicker{}
 
+		var _search_cost int32
+
 		err := rows.Scan(
 			&ticker.Ticker,
 			&ticker.TargetFrom,
@@ -261,6 +287,7 @@ func listData(c *gin.Context) {
 			&ticker.RatingFrom,
 			&ticker.RatingTo,
 			&ticker.Time,
+			&_search_cost,
 		)
 
 		if err != nil {

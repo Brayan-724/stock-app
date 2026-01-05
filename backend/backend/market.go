@@ -75,17 +75,22 @@ func (ticker *StockTicker) UnmarshalJSON(b []byte) error {
 }
 
 func (ticker *StockTicker) UpsertInto(conn Conn) error {
-	_, err := conn.Exec(
-		"UPSERT INTO stock_market VALUES ($1, $2, $3, $4, $5, $6, $7, $8)",
-		ticker.Ticker,
-		ticker.TargetFrom,
-		ticker.TargetTo,
-		ticker.Company,
-		ticker.Brokerage,
-		ticker.RatingFrom,
-		ticker.RatingTo,
-		ticker.Time,
+	query := QueryBuilder{}
+	query.Append(
+		"UPSERT INTO stock_market VALUES (",
+		ticker.Ticker, ",",
+		ticker.TargetFrom, ",",
+		ticker.TargetTo, ",",
+		ticker.Company, ",",
+		ticker.Brokerage, ",",
+		ticker.RatingFrom, ",",
+		ticker.RatingTo, ",",
+		ticker.Time, ")",
 	)
+
+	log.Print(query.Sql, query.Args)
+
+	_, err := conn.Exec(query.Sql, query.Args...)
 
 	return err
 }
