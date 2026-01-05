@@ -191,6 +191,8 @@ func listData(c *gin.Context) {
 			time,
 		`)
 
+	change := "((target_to / target_from - 1) * 100)"
+
 	// Use levenshtein function for fuzzy finding instead of strict matching
 	// levenshtein(source: string, target: string, ins_cost: int, del_cost: int, sub_cost: int) → int
 	// select the minimum value of two distances: ticker and company
@@ -211,14 +213,24 @@ func listData(c *gin.Context) {
 	builder.Append(" WHERE 1=1 ")
 
 	if filters.Rating != nil {
-		builder.Append(" AND rating_to LIKE ", *filters.Rating+"%")
+		builder.Append(" AND rating_to ILIKE ", *filters.Rating+"%")
 	}
 
-	// TODO:
-	// TargetMin *float32
-	// TargetMax *float32
-	// ChangeMin *float32
-	// ChangeMax *float32
+	if filters.TargetMin != nil {
+		builder.Append(" AND target_to > ", *filters.TargetMin)
+	}
+
+	if filters.TargetMax != nil {
+		builder.Append(" AND target_to < ", *filters.TargetMax)
+	}
+
+	if filters.ChangeMin != nil && filters.ChangeMax != nil {
+		builder.Append(" AND "+change+" BETWEEN ", *filters.ChangeMin, " AND ", *filters.ChangeMax)
+	} else if filters.ChangeMin != nil {
+		builder.Append(" AND "+change+" > ", *filters.ChangeMin)
+	} else if filters.ChangeMax != nil {
+		builder.Append(" AND "+change+" < ", *filters.ChangeMax)
+	}
 
 	// Sort by search cost if is searching
 	if filters.Search != nil {
@@ -242,10 +254,10 @@ func listData(c *gin.Context) {
 		case "rating_from":
 		case "rating_to":
 		case "time":
-			// pass
+		// pass
 
 		case "change":
-			*filters.Sort = "((target_to / target_from - 1) * 100)"
+			*filters.Sort = change
 
 		default:
 			log.Println("[ERROR] Unexpected sort param:", *filters.Sort)
