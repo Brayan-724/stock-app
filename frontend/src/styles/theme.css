@@ -1,0 +1,31 @@
+@theme {
+  --ease-out-back: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  --animate-fade-in: fade-in 500ms ease-in forwards;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+
+    to {
+      opacity: 1;
+    }
+  }
+}
+
+@layer properties {
+  * {
+    --tw-delay-index: 1;
+  }
+}
+
+@layer components {
+  .glass-bar {
+    @apply backdrop-blur-sm border border-stone-600 rounded-4xl;
+  }
+}
+
+@utility animate-delay-* {
+  animation-delay: calc(--value(integer)ms * var(--tw-delay-index));
+}

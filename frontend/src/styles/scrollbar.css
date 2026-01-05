@@ -1,0 +1,31 @@
+/* Custom scrollbar based on
+ * https://frontendmasters.com/blog/heads-up-on-custom-scrollbars-chrome-is-supporting-the-standard-now-which-overrides-the-old-pseudo-elements
+ */
+body {
+
+  /* Non-standard, but more styling-capable properties */
+  &::-webkit-scrollbar {
+    width: 4px;
+    height: 8px;
+
+    &:hover {
+      width: 8px;
+    }
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: gray;
+    border-radius: 8px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  /* Standardized properties */
+  @supports not selector(::-webkit-scrollbar) {
+    scrollbar-color: gray transparent;
+    scrollbar-width: thin;
+  }
+}
+
