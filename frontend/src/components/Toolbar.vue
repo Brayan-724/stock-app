@@ -45,7 +45,7 @@ effect(() => {
           aria-controls="tab-search" :aria-selected="isSearchOpened"
           class="flex flex-2 h-18 w-18 justify-center items-center focus:outline-none rounded-4xl hover:bg-stone-50/20! cursor-pointer"
           :class="{ 'focus-visible:bg-stone-50/15': isSearchOpened }" @click="isSearchOpened = !isSearchOpened">
-          <SearchIcon size="32px" />
+          <SearchIcon size="32px" :class="{ 'text-amber-300': !!filters.search }" />
 
         </button>
 
