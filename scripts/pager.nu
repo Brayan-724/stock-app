@@ -1,6 +1,6 @@
 use request_stock.nu 
 
-export def run [] {
+export def main [] {
   mut pages = [""]
 
   mut current_page = 0

@@ -3,7 +3,7 @@ Scripts made for quick testing.
 Run script:
 ```nu
 use <script>
-<script> run
+<script>
 ```
 
 # PREPARE
