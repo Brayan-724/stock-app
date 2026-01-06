@@ -22,14 +22,23 @@ filters.$subscribe(() => {
 </script>
 
 <template>
-  <Toolbar />
 
-  <ul role="feed" aria-label="List of tickers" class="p-4" v-element-bounding="({ y, height }: { y: Ref<number>, height: Ref<number> }) => {
-    y.value + height.value < winHeight + 200 ? pagination.nextPage() : null
-  }">
+  <div class="md:flex flex-row-reverse min-h-dvh">
+    <div class="flex-1 sticky top-0 h-fit">
+      a
+    </div>
 
-    <TickerList v-for="pageOffset in pagination.pages" :key="filters.key(pageOffset)" :offset="pageOffset"
-      @loaded="pagination.loaded" @reachedEnd="pagination.reachedEnd" />
+    <div class="md:border border-transparent border-r-stone-700 md:py-5">
+      <Toolbar />
 
-  </ul>
+      <ul role="feed" aria-label="List of tickers" class="p-4 md:px-0 md:pt-0" v-element-bounding="({ y, height }: { y: Ref<number>, height: Ref<number> }) => {
+        y.value + height.value < winHeight + 500 ? pagination.nextPage() : null
+      }">
+
+        <TickerList v-for="pageOffset in pagination.pages" :key="filters.key(pageOffset)" :offset="pageOffset"
+          @loaded="pagination.loaded" @reachedEnd="pagination.reachedEnd" />
+
+      </ul>
+    </div>
+  </div>
 </template>
