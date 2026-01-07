@@ -12,3 +12,10 @@
   font-style: italic;
 }
 
+@font-face {
+  font-family: "Concert One";
+  src: url(/fonts/Concert_One/ConcertOne-Regular.ttf);
+  font-optical-sizing: auto;
+  font-style: normal;
+  font-weight: 400;
+}

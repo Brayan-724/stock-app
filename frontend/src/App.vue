@@ -24,8 +24,8 @@ filters.$subscribe(() => {
 <template>
 
   <div class="md:flex flex-row-reverse min-h-dvh">
-    <div class="flex-1 sticky top-0 h-fit">
-      a
+    <div class="flex-1 sticky top-0 h-fit max-h-dvh md:p-2">
+      <RouterView />
     </div>
 
     <div class="md:border border-transparent border-r-stone-700 md:py-5">
