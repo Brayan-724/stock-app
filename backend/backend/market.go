@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"io"
 	"log"
+	"math"
 	"net/http"
 	"strconv"
 	"strings"
@@ -13,8 +14,8 @@ import (
 
 type StockTicker struct {
 	Ticker     string    `json:"ticker"`
-	TargetFrom float32   `json:"target_from"`
-	TargetTo   float32   `json:"target_to"`
+	TargetFrom float64   `json:"target_from"`
+	TargetTo   float64   `json:"target_to"`
 	Company    string    `json:"company"`
 	Brokerage  string    `json:"brokerage"`
 	RatingFrom string    `json:"rating_from"`
@@ -62,8 +63,8 @@ func (ticker *StockTicker) UnmarshalJSON(b []byte) error {
 
 	*ticker = StockTicker{
 		Ticker:     s.Ticker,
-		TargetFrom: float32(targetFrom),
-		TargetTo:   float32(targetTo),
+		TargetFrom: targetFrom,
+		TargetTo:   targetTo,
 		Company:    s.Company,
 		Brokerage:  s.Brokerage,
 		RatingFrom: s.RatingFrom,
@@ -75,6 +76,46 @@ func (ticker *StockTicker) UnmarshalJSON(b []byte) error {
 }
 
 func (ticker *StockTicker) UpsertInto(conn Conn) error {
+
+	// Normalized score for price, prefer higher prices
+	target_score := LogBase(1.5, ticker.TargetTo) * 2
+
+	// Normalized score for change, prefer higher absoule changes
+	change := math.Abs((ticker.TargetTo/ticker.TargetFrom - 1) * 100)
+	change_score := LogBase(1.3, math.Pow(change + 2, 2)/2) * 2
+
+	rating_score := -100
+
+	switch ticker.RatingTo {
+	case "Strong-Buy":
+		rating_score = 100
+	case "Buy":
+		rating_score = 70
+	case "Market Outperform":
+		rating_score = 50
+	case "Sector Outperform":
+		rating_score = 45
+	case "Market Perform":
+		rating_score = 35
+	case "Sector Perform":
+		rating_score = 30
+	case "Outperformer":
+		rating_score = 25
+	case "Outperform":
+		rating_score = 20
+	case "Speculative Buy":
+		rating_score = 10
+	case "Positive":
+		rating_score = 5
+	case "Neutral":
+		rating_score = 0
+	case "Hold":
+		rating_score = 0
+	}
+
+
+	trending_score := target_score + change_score + float64(rating_score)
+
 	query := QueryBuilder{}
 	query.Append(
 		"UPSERT INTO stock_market VALUES (",
@@ -85,7 +126,8 @@ func (ticker *StockTicker) UpsertInto(conn Conn) error {
 		ticker.Brokerage, ",",
 		ticker.RatingFrom, ",",
 		ticker.RatingTo, ",",
-		ticker.Time, ")",
+		ticker.Time, ",",
+		trending_score, ")",
 	)
 
 	log.Print(query.Sql, query.Args)

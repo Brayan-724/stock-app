@@ -1,0 +1,29 @@
+- [x] Today's selection
+  - Create trending score using `rating`, `target_to` and `change` (`target_to` / `target_from`)
+  - `target_to` score: `$x | math log 1.5 | $in * 2`
+  - `change` score: `($x + 5) ** 2 / 2 | math log 1.3 | $in * 2`
+  - `rating` scores (`SELECT DISTINCT (rating_to) FROM stock_market;`)
+    - `Strong-Buy` = 100
+    - `Buy` = 70
+    - `Market Outperform` = 50
+    - `Sector Outperform` = 45
+    - `Market Perform` = 35
+    - `Sector Perform` = 30
+    - `Outperformer` = 25
+    - `Outperform` = 20
+    - `Speculative Buy` = 10
+    - `Positive` = 5
+    - `Neutral` = 0
+    - `Hold` = 0 / Anything below is discarded
+    - `Negative` = -5
+    - `Cautious` = -10
+    - `Underperform` = -20
+    - `Sector Underperform` = -30
+    - `Sell` = -70
+    - `In-Line` = 0 / NA
+    - `Overweight` = 0 / NA
+    - `Equal Weight` = 0 / NA
+    - `Underweight` = 0 / NA
+
+
+- [ ] Local pinned items

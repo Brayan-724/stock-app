@@ -1,0 +1,1 @@
+ALTER TABLE stock_market ADD COLUMN trending_score FLOAT NOT NULL DEFAULT 0;

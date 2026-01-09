@@ -189,6 +189,7 @@ func listData(c *gin.Context) {
 			rating_from,
 			rating_to,
 			time,
+			trending_score,
 		`)
 
 	change := "((target_to / target_from - 1) * 100)"
@@ -211,6 +212,10 @@ func listData(c *gin.Context) {
 	// Nasty hack, I need to start the where clause but maybe not used.
 	// So, add a dummy check
 	builder.Append(" WHERE 1=1 ")
+
+	if filters.Sort != nil && *filters.Sort == "trending" {
+		builder.Append(" AND trending_score > 10")
+	}
 
 	if filters.Rating != nil {
 		builder.Append(" AND rating_to ILIKE ", *filters.Rating+"%")
@@ -259,6 +264,9 @@ func listData(c *gin.Context) {
 		case "change":
 			*filters.Sort = change
 
+		case "trending":
+			*filters.Sort = "trending_score"
+
 		default:
 			log.Println("[ERROR] Unexpected sort param:", *filters.Sort)
 			c.JSON(http.StatusBadRequest, gin.H{"message": "Invalid sort field"})
@@ -289,6 +297,7 @@ func listData(c *gin.Context) {
 	for rows.Next() {
 		ticker := backend.StockTicker{}
 
+		var _trending_score float32
 		var _search_cost int32
 
 		err := rows.Scan(
@@ -299,6 +308,7 @@ func listData(c *gin.Context) {
 			&ticker.RatingFrom,
 			&ticker.RatingTo,
 			&ticker.Time,
+			&_trending_score,
 			&_search_cost,
 		)
 

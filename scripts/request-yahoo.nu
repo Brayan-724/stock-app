@@ -17,7 +17,7 @@ export def chart [ticker:string, ago:duration, --interval:duration = 5min] {
 
     $res.body
     | get chart.result.0
-    | update meta {reject validRanges tradingPeriods currentTradingPeriod}
+    | update meta {reject -o validRanges tradingPeriods currentTradingPeriod}
     | update timestamp {each {$in * 1000000000 | into datetime}}
     | update indicators {|it|
       let indicators = $in.quote.0
@@ -37,8 +37,8 @@ export def chart [ticker:string, ago:duration, --interval:duration = 5min] {
       | update date {format date "%Y-%m-%d %H:%M"}
     }
     | reject timestamp
-  } catch {
-    print "Cannot process data"
+  } catch {|e|
+    print "Cannot process data" $e
     $res | table -e | print
   }
 }
