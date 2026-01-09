@@ -2,16 +2,14 @@
 import { onBeforeMount, ref } from 'vue';
 import type { StockTicker } from '../ticker';
 import Ticker from './Ticker.vue';
-import { useFiltersStore } from '../filters';
 import { usePagination } from '../pagination';
 
-const props = defineProps<{ offset: number }>()
+const { sidebarVariant = true, ...props } = defineProps<{ offset: number, provideUrl: (() => URL), sidebarVariant?: boolean }>()
 const emit = defineEmits<{
   loaded: [size: number],
   reachedEnd: [],
 }>()
 
-const filters = useFiltersStore();
 const pagination = usePagination();
 
 const market = ref<StockTicker[]>([])
@@ -19,7 +17,7 @@ const loading = ref<boolean>(true)
 const failed = ref<string | null>(null)
 
 onBeforeMount(() => {
-  const url = filters.listURL
+  const url = props.provideUrl()
   url.searchParams.set("offset", (props.offset | 0).toString())
 
   fetch(url)
@@ -60,10 +58,12 @@ onBeforeMount(() => {
   </div>
 
   <template v-for="(ticker, index) in market" :key="ticker.ticker">
-    <Ticker v-bind="ticker" :class="{ [`animate-fade-in animate-delay-10 opacity-0`]: offset == 0 }"
-      :style="{ '--tw-delay-index': index }" :aria-posinset="index + offset" />
+    <Ticker v-bind="ticker" :sidebar-variant="sidebarVariant"
+      :class="{ [`animate-fade-in animate-delay-10 opacity-0`]: offset == 0 || !sidebarVariant }"
+      :style="{ '--tw-delay-index': index + offset }" :aria-posinset="index + offset" />
 
-    <div v-if="index + offset != pagination.lastItem - 1" class="h-px bg-stone-700 w-full my-3 rounded-full"
+    <div v-if="sidebarVariant && index + offset != pagination.lastItem - 1"
+      class="h-px bg-stone-700 w-full my-3 rounded-full"
       :class="{ [`animate-fade-in animate-delay-10 opacity-0`]: offset == 0 }" :style="{ '--tw-delay-index': index }" />
   </template>
 </template>

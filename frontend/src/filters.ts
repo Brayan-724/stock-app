@@ -29,33 +29,7 @@ const defaultFilters = () => ({
 export const useFiltersStore = defineStore("filters", {
   state: defaultFilters,
   getters: {
-    listURL(state) {
-      const url = new URL(import.meta.env.VITE_API_HOST + "/list");
-
-      state.search && url.searchParams.set("search", state.search);
-      state.sort && url.searchParams.set("sort", state.sort);
-
-      url.searchParams.set("order", !state.order ? "ASC" : "DESC");
-
-      // This checks cause intentionally that zeroed values don't reflect to query.
-      // It is because zero values are not relevant, ex. setting zero to `target_min`
-      // means the same as not provided
-
-      state.limit &&
-        url.searchParams.set("limit", (state.limit | 0).toString());
-
-      state.targetMin &&
-        url.searchParams.set("target_min", state.targetMin.toPrecision(3));
-      state.targetMax &&
-        url.searchParams.set("target_max", state.targetMax.toPrecision(3));
-
-      state.changeMin &&
-        url.searchParams.set("change_min", state.changeMin.toPrecision(3));
-      state.changeMax &&
-        url.searchParams.set("change_max", state.changeMax.toPrecision(3));
-
-      return url;
-    },
+    listURL: (state) => filtersToListURL(state),
   },
 
   actions: {
@@ -70,3 +44,31 @@ export const useFiltersStore = defineStore("filters", {
     },
   },
 });
+
+export function filtersToListURL(filters: Filters): URL {
+  const url = new URL(import.meta.env.VITE_API_HOST + "/list");
+
+  filters.search && url.searchParams.set("search", filters.search);
+  filters.sort && url.searchParams.set("sort", filters.sort);
+
+  url.searchParams.set("order", !filters.order ? "ASC" : "DESC");
+
+  // This checks cause intentionally that zeroed values don't reflect to query.
+  // It is because zero values are not relevant, ex. setting zero to `target_min`
+  // means the same as not provided
+
+  filters.limit &&
+    url.searchParams.set("limit", (filters.limit | 0).toString());
+
+  filters.targetMin &&
+    url.searchParams.set("target_min", filters.targetMin.toPrecision(3));
+  filters.targetMax &&
+    url.searchParams.set("target_max", filters.targetMax.toPrecision(3));
+
+  filters.changeMin &&
+    url.searchParams.set("change_min", filters.changeMin.toPrecision(3));
+  filters.changeMax &&
+    url.searchParams.set("change_max", filters.changeMax.toPrecision(3));
+
+  return url;
+}
