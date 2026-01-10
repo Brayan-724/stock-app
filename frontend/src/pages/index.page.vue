@@ -31,6 +31,6 @@ watch(cardsPerLine, () => filtersVersion.value++)
   <section class="grid px-4 py-4 gap-4 grid-cols-[repeat(auto-fill,minmax(250px,1fr))]">
 
     <TickerList v-for="pageOffset in pages" :key="filtersVersion + '-' + pageOffset" :offset="pageOffset"
-      :sidebar-variant="false" :provideUrl="() => trendingURL(pageOffset)" />
+      :sidebar-variant="false" :provideUrl="() => trendingURL(pageOffset)" :pageSize="Math.min(50, totalCards)" />
   </section>
 </template>

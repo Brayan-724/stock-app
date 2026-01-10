@@ -4,7 +4,7 @@ import type { StockTicker } from '../ticker';
 import Ticker from './Ticker.vue';
 import { usePagination } from '../pagination';
 
-const { sidebarVariant = true, ...props } = defineProps<{ offset: number, provideUrl: (() => URL), sidebarVariant?: boolean }>()
+const { sidebarVariant = true, ...props } = defineProps<{ offset: number, pageSize: number, provideUrl: (() => URL), sidebarVariant?: boolean }>()
 const emit = defineEmits<{
   loaded: [size: number],
   reachedEnd: [],
@@ -59,8 +59,8 @@ onBeforeMount(() => {
 
   <template v-for="(ticker, index) in market" :key="ticker.ticker">
     <Ticker v-bind="ticker" :sidebar-variant="sidebarVariant"
-      :class="{ [`animate-fade-in animate-delay-10 opacity-0`]: offset == 0 || !sidebarVariant }"
-      :style="{ '--tw-delay-index': index + offset }" :aria-posinset="index + offset" />
+      :class="{ [`animate-fade-in animate-delay opacity-0`]: offset == 0 || !sidebarVariant }"
+      :style="{ '--tw-delay-index': index + offset, '--tw-delay-ms': `${150 / ((props.pageSize ?? 10) + 1)}ms` }" :aria-posinset="index + offset" />
 
     <div v-if="sidebarVariant && index + offset != pagination.lastItem - 1"
       class="h-px bg-stone-700 w-full my-3 rounded-full"

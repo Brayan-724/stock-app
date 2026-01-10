@@ -19,6 +19,19 @@
 @layer properties {
   * {
     --tw-delay-index: 1;
+    --tw-delay-ms: 1ms;
+  }
+
+  @property --tw-delay-index {
+    syntax: "<integer>";
+    inherits: true;
+    initial-value: 1;
+  }
+
+  @property --tw-delay-ms {
+    syntax: "<time>";
+    inherits: true;
+    initial-value: 0ms;
   }
 }
 
@@ -28,6 +41,6 @@
   }
 }
 
-@utility animate-delay-* {
-  animation-delay: calc(--value(integer)ms * var(--tw-delay-index));
+@utility animate-delay {
+  animation-delay: calc(var(--tw-delay-ms) * var(--tw-delay-index));
 }

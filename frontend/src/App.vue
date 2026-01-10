@@ -38,8 +38,8 @@ filters.$subscribe(() => {
       }">
 
         <TickerList v-for="pageOffset in pagination.pages" :key="filters.key(pageOffset)" :offset="pageOffset"
-          :provideUrl="() => filters.listURL"
-          @loaded="pagination.loaded" @reachedEnd="pagination.reachedEnd" />
+          :provideUrl="() => filters.listURL" :pageSize="filters.limit" @loaded="pagination.loaded"
+          @reachedEnd="pagination.reachedEnd" />
 
       </ul>
     </div>
