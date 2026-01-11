@@ -20,7 +20,7 @@ const risingColor = computed(() => ({
 </script>
 
 <template>
-  <article :aria-label="props.company" class="grid grid-cols-[1fr_auto] justify-between md:px-4" tabindex="0"
+  <article :aria-label="props.company" class="grid grid-cols-[1fr_auto] justify-between md:px-4 py-3" tabindex="0"
     :class="{ 'border border-stone-500 rounded-md p-1 px-2': !sidebarVariant }">
     <span aria-label="Ticker symbol" class="font-bold"
       :class="{ 'text-3xl md:text-2xl': sidebarVariant, 'text-2xl md:text-xl': !sidebarVariant }">

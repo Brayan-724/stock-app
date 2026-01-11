@@ -63,7 +63,7 @@ onBeforeMount(() => {
       :style="{ '--tw-delay-index': index + offset, '--tw-delay-ms': `${150 / ((props.pageSize ?? 10) + 1)}ms` }" :aria-posinset="index + offset" />
 
     <div v-if="sidebarVariant && index + offset != pagination.lastItem - 1"
-      class="h-px bg-stone-700 w-full my-3 rounded-full"
+      class="h-px bg-stone-700 w-full rounded-full"
       :class="{ [`animate-fade-in animate-delay-10 opacity-0`]: offset == 0 }" :style="{ '--tw-delay-index': index }" />
   </template>
 </template>
